@@ -171,3 +171,16 @@ The use of these names, trademarks and brands appearing in these image files, do
 ---
 
 [![Star History Chart](https://api.star-history.com/svg?repos=xushier/HD-Icons-docker&type=Date)](https://star-history.com/#xushier/HD-Icons-docker&Date)
+
+---
+
+## IMKKA 二次开发版
+
+由 [IMKKA](https://imkka.cn)（[hexkk.com](https://hexkk.com)）基于本项目二次开发，保留原作者小迪同学署名与 MIT License。
+
+改动：IMKKA 品牌 UI（小机器人 K、紫色 #6C4CF1、暗/亮跟随系统并可手动切换、移动端适配）、
+搜索输入即搜、单击复制 + Toast、预览弹窗、去掉 Tailwind/FontAwesome/ClipboardJS 等 CDN 依赖（纯原生 CSS/JS，国内打开更快）、
+支持 `TITLE` 环境变量改站点标题、代理环境变量兼容 `ALL_PROXY` 大写。
+
+部署：`docker build -t imkka/hd-icons ./hd-icons`，端口 50560，卷 `/app/icons` 不变，
+环境变量 `TITLE=IMKKA图标库`。域名 icons.imkka.cn（ESA 大陆加速）。

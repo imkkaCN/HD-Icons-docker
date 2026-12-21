@@ -1,5 +1,5 @@
 FROM python:3.9-slim
-MAINTAINER xiaodi, mail:d_songbo@126.com
+LABEL maintainer="IMKKA <https://imkka.cn>" org.opencontainers.image.title="IMKKA图标库" org.opencontainers.image.description="Based on HD-Icons-docker by xushier (MIT)"
 
 # 安装 git 和 Pillow 依赖
 RUN apt-get update && apt-get install -y git libjpeg-dev zlib1g-dev && rm -rf /var/lib/apt/lists/*

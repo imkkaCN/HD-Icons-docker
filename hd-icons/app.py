@@ -53,14 +53,18 @@ def generate_thumbnail(image_path, thumbnail_path, size=(128, 128)):
 def check_for_updates():
     try:
         # 获取 all_proxy 环境变量
-        proxy = os.getenv('all_proxy')
+        proxy = os.getenv('all_proxy') or os.getenv('ALL_PROXY')
         if proxy:
             # 设置 git 的代理
             subprocess.run(['git', 'config', '--global', 'http.proxy', proxy])
             subprocess.run(['git', 'config', '--global', 'https.proxy', proxy])
 
         result = subprocess.run(['git', '-C', os.path.join(ICONS_DIR, 'HD-Icons'), 'pull'], capture_output=True, text=True)
-        return 'Already up to date.' not in result.stdout
+        updated = 'Already up to date.' not in result.stdout
+        if updated:
+            # 拉到新图标后补生成缩略图（已有缩略图会跳过），免重启容器
+            generate_thumbnails_for_all_images()
+        return updated
     except Exception as e:
         print(f"检查更新时出错: {e}")
         return False
@@ -78,7 +82,7 @@ def init_icons_repo():
         os.makedirs(ICONS_DIR)
     if not os.path.exists(os.path.join(ICONS_DIR, 'HD-Icons')):
         print("icons 文件夹为空，正在克隆 HD-Icons 仓库...")
-        proxy = os.getenv('all_proxy')
+        proxy = os.getenv('all_proxy') or os.getenv('ALL_PROXY')
         if proxy:
             # 使用代理进行 git clone
             subprocess.run(['git', 'config', '--global', 'http.proxy', proxy])
@@ -123,7 +127,7 @@ def index():
     # 检查缩略图是否生成完毕
     if not os.path.exists(os.path.join(ICONS_DIR, 'thumbnails')):
         return "正在生成缩略图，请稍后刷新页面..."
-    return render_template('index.html')
+    return render_template('index.html', title=os.getenv('TITLE', 'IMKKA图标库'))
 
 @app.route('/images')
 def get_images():
