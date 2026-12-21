@@ -1,8 +1,12 @@
 from flask import Flask, render_template, request, jsonify, send_from_directory, make_response
+import json
 import os
 import subprocess
 import time
 import threading
+import urllib.parse
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 
 app = Flask(__name__)
@@ -149,6 +153,65 @@ def get_images():
         else:
             images = []
     return jsonify(images)
+
+# App Store 图标搜索转发：Cloudflare 出口 IP 调 iTunes Search 被 429 限流，
+# 改由家里出口转发（CN+US 两区合并、trackId 去重、内存缓存 1 小时）。
+# 供 qr.imkka.cn 灵码「其他 App」图标搜索调用，返回精简字段。
+_app_search_cache = {}
+_app_search_lock = threading.Lock()
+
+def _itunes_search(q, country):
+    url = 'https://itunes.apple.com/search?' + urllib.parse.urlencode({
+        'term': q, 'media': 'software', 'entity': 'software',
+        'limit': 15, 'country': country,
+    })
+    req = urllib.request.Request(url, headers={
+        'User-Agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) '
+                      'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+        'Accept': 'application/json',
+    })
+    # urllib 默认读取环境代理（all_proxy/ALL_PROXY，容器里是 OpenClash），无代理则直连
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode('utf-8'))
+    return data.get('results') or []
+
+@app.route('/app-search')
+def app_search():
+    q = (request.args.get('q') or '').strip()
+    if not q:
+        return jsonify({'results': []})
+    now = time.time()
+    with _app_search_lock:
+        hit = _app_search_cache.get(q)
+        if hit and now - hit[0] < 3600:
+            return jsonify({'results': hit[1]})
+    merged, errors = [], []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = [pool.submit(_itunes_search, q, c) for c in ('CN', 'US')]
+        for f in futures:  # CN 在前，中文 App 优先
+            try:
+                merged.extend(f.result())
+            except Exception as e:
+                errors.append(str(e))
+    if not merged and len(errors) == 2:
+        return jsonify({'results': [], 'error': 'itunes unavailable: ' + ' / '.join(errors)}), 502
+    seen, results = set(), []
+    for r in merged:
+        key = r.get('trackId') or r.get('trackName')
+        if not r.get('trackName') or key in seen:
+            continue
+        seen.add(key)
+        results.append({k: r[k] for k in
+                        ('trackId', 'trackName', 'artworkUrl512', 'artworkUrl100', 'artworkUrl60')
+                        if r.get(k)})
+    with _app_search_lock:
+        if len(_app_search_cache) > 200:
+            _app_search_cache.clear()
+        _app_search_cache[q] = (now, results)
+    resp = jsonify({'results': results})
+    resp.headers['Access-Control-Allow-Origin'] = '*'
+    resp.headers['Cache-Control'] = 'public, max-age=300'
+    return resp
 
 @app.route('/check-update', methods=['GET'])
 def check_update():
