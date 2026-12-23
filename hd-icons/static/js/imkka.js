@@ -91,13 +91,38 @@ $('search').addEventListener('input',function(){
 });
 $('clear-search').onclick=function(){$('search').value='';query='';this.hidden=true;load();$('search').focus()};
 
-// 主题
-function syncThemeBtn(){$('toggle-mode').textContent=document.documentElement.dataset.theme==='dark'?'☀':'☾'}
-$('toggle-mode').onclick=function(){
-  var t=document.documentElement.dataset.theme==='dark'?'light':'dark';
-  document.documentElement.dataset.theme=t;localStorage.setItem('imkka-icons-theme',t);syncThemeBtn();
-};
-syncThemeBtn();
+// 主题：齿轮菜单里选外观（深色默认 / 浅色 / 跟随系统）
+function applyThemePref(p){
+  if(p!=='dark'&&p!=='light'&&p!=='system')p='dark';
+  var t=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;
+  document.documentElement.dataset.theme=t;
+  document.documentElement.dataset.themePref=p;
+  localStorage.setItem('imkka-icons-theme',p);
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m)m.setAttribute('content',t==='dark'?'#07080a':'#f6f6f8');
+  document.querySelectorAll('[data-theme-pref]').forEach(function(b){
+    var on=b.dataset.themePref===p;
+    b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');
+  });
+}
+applyThemePref(document.documentElement.dataset.themePref||localStorage.getItem('imkka-icons-theme')||'dark');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){
+  if(document.documentElement.dataset.themePref==='system')applyThemePref('system');
+});
+document.querySelectorAll('[data-theme-pref]').forEach(function(b){
+  b.addEventListener('click',function(){applyThemePref(b.dataset.themePref)});
+});
+// 齿轮菜单开合
+var settingsBtn=$('settings-btn'),settingsMenu=$('settings-menu');
+function closeSettings(){settingsMenu.classList.remove('open');settingsBtn.setAttribute('aria-expanded','false')}
+settingsBtn.addEventListener('click',function(e){
+  e.stopPropagation();
+  var open=settingsMenu.classList.toggle('open');
+  settingsBtn.setAttribute('aria-expanded',open?'true':'false');
+});
+settingsMenu.addEventListener('click',function(e){e.stopPropagation()});
+document.addEventListener('click',closeSettings);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSettings()});
 
 // 检查更新
 $('check-update').onclick=async function(){
