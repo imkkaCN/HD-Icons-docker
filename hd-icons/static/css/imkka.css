@@ -391,3 +391,17 @@ html[data-theme="light"] .main-nav a.on,html[data-theme="light"] .nav-link.on{co
 .site-footer{padding:0}
 .sf-inner{max-width:1180px;margin:0 auto}
 @media(max-width:640px){.sf-inner{padding-left:16px;padding-right:16px}}
+
+/* 页脚：常用站 + 更多工具展开 */
+.sf-more{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:6px 0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;transition:color .15s}
+.sf-more:hover,.sf-more:focus-visible{color:var(--brand)}
+.sf-more svg{width:14px;height:14px;transition:transform .2s}
+.sf-more[aria-expanded="true"] svg{transform:rotate(180deg)}
+.sf-more-links{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px 28px}
+.sf-more-links[hidden]{display:none!important}
+@media(max-width:720px){
+ .sf-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sf-more{min-height:44px;padding:4px 0;font-size:13.5px}
+ .sf-more-links{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}
+}
+@media(prefers-reduced-motion:reduce){.sf-more svg{transition:none}}
