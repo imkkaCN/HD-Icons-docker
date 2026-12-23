@@ -5,30 +5,58 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{{ title }}</title>
 <meta name="description" content="IMKKA 图标库：高清仪表盘图标，单击复制图标地址。基于 HD-Icons 开源项目。">
+<meta name="theme-color" content="#07080a">
 <link rel="icon" href="/static/assets/favicon.ico" type="image/x-icon">
 <link rel="manifest" href="/static/manifest.json">
-<link href="/static/css/imkka.css" rel="stylesheet">
+<link href="/static/css/imkka.css?v=20261223-raycast" rel="stylesheet">
 <script>
-  // 首屏前定主题，避免闪烁：本地偏好 > 系统
-  (function(){var t=localStorage.getItem('imkka-icons-theme');
-    if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-    document.documentElement.dataset.theme=t;})();
+  // 首屏前定主题，避免闪烁：本地偏好 > 默认深色（Raycast 站群风格）
+  (function(){var p=localStorage.getItem('imkka-icons-theme');
+    if(p!=='dark'&&p!=='light'&&p!=='system')p='dark';
+    var t=p==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;
+    document.documentElement.dataset.theme=t;
+    document.documentElement.dataset.themePref=p;
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m)m.setAttribute('content',t==='dark'?'#07080a':'#f6f6f8');})();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
 </script>
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/">
-    <img src="/static/assets/robot-k.png" alt="小机器人 K">
-    <span><strong>{{ title }}</strong><small>icon.imkka.cn</small></span>
-  </a>
-  <nav class="top-links">
-    <a href="https://imkka.cn" target="_blank" rel="noopener">博客</a>
-    <a href="https://hexkk.com" target="_blank" rel="noopener">主页</a>
-    <a href="https://github.com/imkkaCN/HD-Icons-docker" target="_blank" rel="noopener">GitHub</a>
-    <button id="check-update" class="icon-btn" title="检查图标库更新" aria-label="检查更新">↻</button>
-    <button id="toggle-mode" class="icon-btn" title="切换暗/亮" aria-label="切换暗亮模式">☾</button>
-  </nav>
+  <div class="topbar-inner">
+    <a class="brand" href="/">
+      <img src="/static/assets/robot-k.png" alt="小机器人 K">
+      <span><strong>{{ title }}</strong><small>icon.imkka.cn</small></span>
+    </a>
+    <nav class="main-nav" aria-label="主导航">
+      <a href="/" class="on" aria-current="page">图标库</a>
+      <a href="https://imkka.cn" target="_blank" rel="noopener">博客</a>
+      <a href="https://hexkk.com" target="_blank" rel="noopener">主页</a>
+      <a href="https://github.com/imkkaCN/HD-Icons-docker" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <div class="hdr-tools">
+      <div class="settings-wrap">
+        <button id="settings-btn" class="settings-btn" type="button" title="设置" aria-label="设置" aria-haspopup="true" aria-expanded="false">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <div id="settings-menu" class="settings-menu" role="menu" aria-label="设置">
+          <span class="settings-group">
+            <span class="settings-label">外观</span>
+            <span class="settings-options">
+              <button type="button" class="settings-option" data-theme-pref="dark" role="menuitemradio" aria-checked="false">深色<span class="tick">✓</span></button>
+              <button type="button" class="settings-option" data-theme-pref="light" role="menuitemradio" aria-checked="false">浅色<span class="tick">✓</span></button>
+              <button type="button" class="settings-option" data-theme-pref="system" role="menuitemradio" aria-checked="false">跟随系统<span class="tick">✓</span></button>
+            </span>
+          </span>
+          <span class="settings-group">
+            <span class="settings-options">
+              <button type="button" id="check-update" class="settings-option" role="menuitem">检查图标库更新</button>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
 </header>
 
 <main>
@@ -97,6 +125,6 @@
 </div>
 
 <div class="toast" id="toast"></div>
-<script src="/static/js/imkka.js"></script>
+<script src="/static/js/imkka.js?v=20261223-raycast"></script>
 </body>
 </html>
